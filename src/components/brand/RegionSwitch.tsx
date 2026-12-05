@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/format";
-import { REGION, SISTER, type RegionId } from "@/lib/region";
+import { OTHER_SITES, REGION, type Region, type RegionId } from "@/lib/region";
 
 const DISMISS_KEY = "bfw-region-hint-dismissed";
 
@@ -15,64 +15,69 @@ function OutArrow({ className }: { className?: string }) {
   );
 }
 
-/** Link to the other region when its site URL is configured. */
-export function SwitchLink({ tone = "auto", className }: { tone?: "light" | "auto"; className?: string }) {
-  if (!SISTER.siteUrl) return null;
+/** Links to the other deployed regions. */
+export function SwitchLink({ tone = "auto", above = false, className }: { tone?: "light" | "auto"; above?: boolean; className?: string }) {
+  if (!OTHER_SITES.length) return null;
   return (
-    <a
-      href={SISTER.siteUrl}
-      className={cn(
-        "inline-flex items-center gap-1 font-medium underline-offset-2 hover:underline",
+    <details className={cn("relative inline-block text-left", className)}>
+      <summary className={cn(
+        "cursor-pointer font-medium underline-offset-2 hover:underline",
         tone === "light" ? "text-brand-foam/90 hover:text-white" : "text-accent",
-        className,
-      )}
-      aria-label={`Switch to ${SISTER.name}, for ${SISTER.place}`}
-    >
-      Switch to {SISTER.switchLabel}
-      <OutArrow />
-    </a>
+      )}>
+        Switch region
+      </summary>
+      <nav aria-label="Other regions" className={cn("absolute left-0 z-30 w-max min-w-36 rounded-lg border border-border bg-surface p-1 text-sm text-foreground shadow-lg", above ? "bottom-full mb-1" : "mt-1 md:left-auto md:right-0")}>
+        {OTHER_SITES.map((site) => (
+          <a key={site.id} href={site.siteUrl} className="flex items-center justify-between gap-2 rounded px-3 py-2 hover:bg-surface-muted">
+            {site.switchLabel}
+            <OutArrow />
+          </a>
+        ))}
+      </nav>
+    </details>
   );
 }
 
-/**
- * Asks the server which site covers the visitor (city-level IP location). Returns true
- * when it's the other site and the visitor hasn't already said no.
- */
-function useVisitorInSister(): [boolean, () => void] {
-  const [show, setShow] = useState(false);
+/** Suggest a configured site that covers the visitor's city-level IP location. */
+function useVisitorRegion(): [Region | null, () => void] {
+  const [site, setSite] = useState<Region | null>(null);
 
   useEffect(() => {
-    if (!SISTER.siteUrl) return;
-    try {
-      if (localStorage.getItem(DISMISS_KEY) === SISTER.id) return;
-    } catch {}
+    if (!OTHER_SITES.length) return;
     const ctrl = new AbortController();
-    // In development, ?at=lat,lon on the page stands in for the IP location.
     const at = process.env.NODE_ENV === "development" ? new URLSearchParams(location.search).get("at") : null;
     fetch(`/api/where${at ? `?at=${encodeURIComponent(at)}` : ""}`, { signal: ctrl.signal, cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<{ region: RegionId | null }>) : null))
-      .then((d) => d?.region === SISTER.id && setShow(true))
+      .then((data) => {
+        const nearby = OTHER_SITES.find((candidate) => candidate.id === data?.region);
+        if (!nearby) return;
+        try {
+          if (localStorage.getItem(DISMISS_KEY) === nearby.id) return;
+        } catch {}
+        setSite(nearby);
+      })
       .catch(() => {});
     return () => ctrl.abort();
   }, []);
 
   const dismiss = () => {
-    setShow(false);
+    setSite(null);
+    if (!site) return;
     try {
-      localStorage.setItem(DISMISS_KEY, SISTER.id);
+      localStorage.setItem(DISMISS_KEY, site.id);
     } catch {}
   };
-  return [show, dismiss];
+  return [site, dismiss];
 }
 
 /** Floating card over the map when the visitor looks to be in the other region. */
 export function RegionSwitchHint() {
-  const [show, dismiss] = useVisitorInSister();
-  if (!show || !SISTER.siteUrl) return null;
+  const [site, dismiss] = useVisitorRegion();
+  if (!site?.siteUrl) return null;
   return (
     <div
       role="region"
-      aria-label={`${SISTER.name} suggestion`}
+      aria-label={`${site.name} suggestion`}
       className={cn(
         "absolute z-20 flex flex-col items-start gap-2 rounded-2xl border border-white/10 bg-brand-navy/95 py-3 pl-3.5 pr-10 text-white shadow-xl backdrop-blur",
         "md:flex-row md:items-center md:gap-3 md:py-2.5 md:pr-10",
@@ -82,14 +87,14 @@ export function RegionSwitchHint() {
       )}
     >
       <div className="min-w-0 flex-1 text-[13px] leading-snug">
-        <p className="font-semibold">Looks like you&apos;re in {SISTER.place}</p>
+        <p className="font-semibold">Looks like you&apos;re in {site.place}</p>
         <p className="text-brand-foam/80">This map covers {REGION.place}.</p>
       </div>
       <a
-        href={SISTER.siteUrl}
+        href={site.siteUrl}
         className="flex shrink-0 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-brand-navy hover:bg-brand-foam focus-visible:outline-2 focus-visible:outline-brand-foam"
       >
-        Switch to {SISTER.switchLabel}
+        Switch to {site.switchLabel}
         <OutArrow />
       </a>
       <button

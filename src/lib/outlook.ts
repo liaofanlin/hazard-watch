@@ -15,7 +15,7 @@ const HEAVY_RATE = 0.15; // in/hr: storm drains and small creeks start to strugg
 const MODERATE_RATE = 0.05;
 
 const fmt = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Los_Angeles",
+  timeZone: REGION.timeZone,
   weekday: "short",
   hour: "numeric",
   minute: "2-digit",

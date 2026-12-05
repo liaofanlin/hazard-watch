@@ -12,7 +12,7 @@ export function cameraPopupHtml(c: TrafficCamera): string {
     </div>
     <div style="font-weight:600;font-size:13px;line-height:1.3;margin-top:6px">${esc(c.name)}</div>
     <div style="font-size:11px;color:var(--muted);margin-top:2px">${esc(meta)}</div>
-    <div style="font-size:11px;color:var(--muted);margin-top:4px">Click for recent frames${c.streamUrl ? " and live video" : ""}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">Click to view ${c.source === "cdot" ? "latest image" : "recent frames"}${c.streamUrl ? " and live video" : ""}</div>
   </div>`;
 }
 

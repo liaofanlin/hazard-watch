@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import type { EvacuationZone, TsunamiZone, FloodAlert, GaugeSummary, PowerOutage, RoadClosure, TrafficCamera } from "@/types/flood";
 import type { HoverTarget } from "./interactions";
 import { gaugePopupHtml } from "./gaugePopup";
-import { outagePopupHtml } from "./outagePopup";
+import { countyOutagePopupHtml, outagePopupHtml } from "./outagePopup";
 import { cameraPopupHtml, clusterPopupHtml } from "./cameraPopup";
 import { closurePopupHtml } from "./closurePopup";
 import { alertLabel, cameraLabel, closureLabel, evacuationLabel, gaugeLabel, outageLabel, tsunamiLabel } from "./tapLabels";
@@ -28,6 +28,11 @@ function at<T extends Located>(index: RefObject<Map<string, T>>, html: (item: T)
   };
 }
 
+const countyOutageLabel: HoverTarget["describe"] = (_id, p, lngLat) => ({
+  html: countyOutagePopupHtml(String(p.county), Number(p.customers)),
+  lngLat,
+});
+
 /** Interactive layers in priority order: markers first, then evacuation zones, tsunami hazard areas, NWS alert areas. */
 export function mapTargets(m: MlMap, idx: MapIndexes): HoverTarget[] {
   return [
@@ -48,6 +53,12 @@ export function mapTargets(m: MlMap, idx: MapIndexes): HoverTarget[] {
       describe: at(idx.outages, outagePopupHtml),
       label: at(idx.outages, outageLabel),
       select: (id) => ({ type: "outage", id }),
+    },
+    {
+      layers: ["county-outages-point"],
+      describe: countyOutageLabel,
+      label: countyOutageLabel,
+      select: () => null,
     },
     {
       layers: ["cameras-point"],

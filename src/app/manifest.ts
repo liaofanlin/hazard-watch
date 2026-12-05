@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
-import { REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: REGION.name,
-    short_name: "Flood Watch",
-    description: `Live flood alerts, creek gauges, ${REGION.tideLayer.toLowerCase()}, outages, and a 48-hour outlook for ${REGION.id === "bay" ? "the SF Bay Area" : REGION.place}.`,
+    short_name: REGION.watchName,
+    description: IS_COLORADO
+      ? "NWS weather alerts, river gauges, radar, and a 48-hour flood outlook for Denver–Boulder."
+      : `Live flood alerts, creek gauges, ${REGION.tideLayer.toLowerCase()}, outages, and a 48-hour outlook for ${REGION.id === "bay" ? "the SF Bay Area" : REGION.place}.`,
     id: "/",
     start_url: "/",
     scope: "/",

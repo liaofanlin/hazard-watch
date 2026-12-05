@@ -15,7 +15,7 @@ import { AlertDetail, AlertList } from "@/components/panel/AlertList";
 import { TideDetail, TideList } from "@/components/panel/TidePanel";
 import { GaugeDetailCard, GaugeList } from "@/components/panel/GaugePanel";
 import { Card, Skeleton } from "@/components/ui/Badge";
-import { REGION, SISTER } from "@/lib/region";
+import { COLORADO_RESOURCES, IS_COLORADO, REGION } from "@/lib/region";
 import { SwitchLink } from "@/components/brand/RegionSwitch";
 
 interface Props {
@@ -82,24 +82,40 @@ export function PanelBody({ data, tsunami, tsunamiAlert, selection, onSelect, on
       ) : (
         <>
           {evacuations.length > 0 && <EvacuationSummary zones={evacuations} onSelect={onSelect} />}
+          {IS_COLORADO && data.evacuationLoaded && evacuations.length === 0 && (
+            <p className="px-1 text-xs text-muted">No active evacuation areas reported by the Boulder County map. Check your local emergency alerts for current instructions.</p>
+          )}
           {tsunamiAlert && <TsunamiAlertCard alert={tsunamiAlert} onSelect={onSelect} />}
           <SummaryCard alerts={alerts} gauges={gauges} tides={tides} />
+          {IS_COLORADO && outages && <OutageSummary report={outages} onSelect={onSelect} />}
           <OutlookCard outlook={data.outlook ?? null} error={data.outlookError} onFocus={onFocus} />
           <AlertList alerts={alerts} onSelect={onSelect} />
-          <TideList tides={tides} onSelect={onSelect} />
+          {!IS_COLORADO && <TideList tides={tides} onSelect={onSelect} />}
           <GaugeList gauges={gauges} onSelect={onSelect} />
-          {data.closuresLoaded && <ClosureSummary closures={closures} onSelect={onSelect} />}
-          {outages && <OutageSummary report={outages} onSelect={onSelect} />}
+          {data.closuresLoaded && <ClosureSummary closures={closures} unavailableSources={data.closureSourcesUnavailable} onSelect={onSelect} />}
+          {!IS_COLORADO && outages && <OutageSummary report={outages} onSelect={onSelect} />}
         </>
+      )}
+      {IS_COLORADO && (
+        <Card className="space-y-2">
+          <h2 className="text-sm font-semibold">Official Colorado maps and alerts</h2>
+          <p className="text-xs text-muted">Open these sources for current conditions and emergency instructions.</p>
+          <ul className="space-y-1 text-sm">
+            {COLORADO_RESOURCES.map(({ name, url }) => (
+              <li key={url}><a href={url} className="text-accent underline">{name}</a></li>
+            ))}
+          </ul>
+        </Card>
       )}
       <p className="px-1 pb-2 text-[11px] leading-snug text-muted">
         Not an official warning service. Follow evacuation orders from local officials and call 911 in an emergency.{" "}
-        <Link href="/about" className="underline">About this app</Link>. Data: NWS, NOAA CO-OPS, NOAA NWPS/USGS, Cal OES,
-        Caltrans{REGION.chp511 && ", 511.org"}.
+        <Link href="/about" className="underline">About this app</Link>. Data: {IS_COLORADO
+          ? "NWS, NOAA NWPS/USGS, Iowa Environmental Mesonet, Boulder County Public Works, CDOT COtrip, and Xcel Energy or Power Out Map"
+          : `NWS, NOAA CO-OPS, NOAA NWPS/USGS, Cal OES, Caltrans${REGION.chp511 ? ", 511.org" : ""}`}.
       </p>
-      <p className="px-1 pb-3 text-xs text-muted">
-        This map covers {REGION.place}. In {SISTER.place}? <SwitchLink />
-      </p>
+      <div className="px-1 pb-3 text-xs text-muted">
+        This map covers {REGION.place}. <SwitchLink above />
+      </div>
     </div>
   );
 }

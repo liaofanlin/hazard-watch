@@ -1,5 +1,6 @@
 import type { EvacuationZone, Selection } from "@/types/flood";
-import { EVAC_ACTION, EVAC_COLOR, EVAC_RANK, EVAC_PLURAL, isStale, zonePlace, ZONE_LOOKUP_URL } from "@/lib/evacuations";
+import { EVAC_ACTION, EVAC_COLOR, EVAC_RANK, EVAC_PLURAL, isStale, zonePlace, ZONE_LOOKUP_NAME, ZONE_LOOKUP_URL } from "@/lib/evacuations";
+import { IS_COLORADO } from "@/lib/region";
 import { formatRelative, formatTime } from "@/lib/format";
 import { BackButton } from "./AlertList";
 import { Card } from "@/components/ui/Badge";
@@ -45,7 +46,7 @@ export function EvacuationSummary({ zones, onSelect }: { zones: EvacuationZone[]
           {counts.map(([s, n]) => `${n} ${n === 1 ? EVAC_PLURAL[s].replace(/ies$/, "y").replace(/s$/, "") : EVAC_PLURAL[s]}`).join(" · ")}
         </h2>
       </div>
-      <p className="text-sm">{EVAC_ACTION[worst]}</p>
+      {!IS_COLORADO && <p className="text-sm">{EVAC_ACTION[worst]}</p>}
       <ul className="-mx-2 divide-y divide-border">
         {sorted.slice(0, 8).map((z) => (
           <li key={z.id}>
@@ -70,9 +71,9 @@ export function EvacuationSummary({ zones, onSelect }: { zones: EvacuationZone[]
       <p className="text-[11px] text-muted">
         Look up your zone on{" "}
         <a href={ZONE_LOOKUP_URL} target="_blank" rel="noreferrer" className="underline">
-          Genasys Protect
+          {ZONE_LOOKUP_NAME}
         </a>
-        . Source: county evacuation zones via Cal OES.
+        . {IS_COLORADO ? "Source: Boulder County Office of Disaster Management." : "Source: county evacuation zones via Cal OES."}
       </p>
     </Card>
   );
@@ -88,7 +89,7 @@ export function EvacuationDetail({ zone: z, onBack }: { zone: EvacuationZone; on
           <Swatch color={color} />
           {z.statusLabel}
         </p>
-        <p className="mt-1 text-sm font-medium">{EVAC_ACTION[z.status]}</p>
+        {!IS_COLORADO && <p className="mt-1 text-sm font-medium">{EVAC_ACTION[z.status]}</p>}
       </div>
       <div>
         <h2 className="text-base font-semibold">{z.zoneName}</h2>
@@ -110,11 +111,11 @@ export function EvacuationDetail({ zone: z, onBack }: { zone: EvacuationZone; on
       <Updated zone={z} />
       <div className="space-y-1 text-[13px]">
         <p>
-          Zone ID <span className="font-mono text-xs">{z.zoneId}</span>
+          {IS_COLORADO ? "Notification ID" : "Zone ID"} <span className="font-mono text-xs">{z.zoneId}</span>
         </p>
         <p>
           <a href={ZONE_LOOKUP_URL} target="_blank" rel="noreferrer" className="font-medium text-accent underline">
-            Check this zone on Genasys Protect
+            Check {ZONE_LOOKUP_NAME}
           </a>{" "}
           for the latest status and directions.
         </p>

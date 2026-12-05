@@ -3,7 +3,7 @@ import type { FloodCategory } from "@/types/flood";
 import { ALERT_COLOR, CATEGORY_COLOR } from "@/lib/categories";
 import { EVAC_COLOR } from "@/lib/evacuations";
 import { TSUNAMI_COLOR } from "@/lib/tsunami";
-import { REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 import { CAMERA_FILL, CAMERA_VIDEO_RING, CLOSURE_FILL, CLOSURE_STORM_FILL, OUTAGE_FILL } from "./mapIcons";
 import type { LayerKey } from "./layers";
 
@@ -11,17 +11,21 @@ import type { LayerKey } from "./layers";
 export const RADAR_GRADIENT =
   "linear-gradient(90deg, #04e9e7, #019ff4, #0300f4, #02fd02, #01c501, #008e00, #fdf802, #e5bc00, #fd9500, #fd0000, #d40000, #bc0000, #f800fd)";
 
-export const LAYER_INFO: { key: LayerKey; label: string; description: string }[] = [
-  { key: "evacuations", label: "Evacuations", description: "County evacuation orders and warnings" },
+const ALL_LAYER_INFO: { key: LayerKey; label: string; description: string }[] = [
+  { key: "evacuations", label: "Evacuations", description: IS_COLORADO ? "Boulder County emergency notification areas" : "County evacuation orders and warnings" },
   { key: "tsunami", label: "Tsunami", description: "Areas to leave in a tsunami warning" },
-  { key: "alerts", label: "NWS alerts", description: "Flood warnings, watches and advisories" },
+  { key: "alerts", label: "NWS alerts", description: IS_COLORADO ? "Weather warnings, watches and advisories" : "Flood warnings, watches and advisories" },
   { key: "gauges", label: "Creek gauges", description: "Creek and river water levels" },
   { key: "tides", label: REGION.tideLayer, description: "Water level and storm surge" },
-  { key: "closures", label: "Road closures", description: REGION.chp511 ? "Highway closures and CHP flood reports" : "State highway closures from Caltrans" },
-  { key: "outages", label: "Power outages", description: `${REGION.utilities}, via Cal OES` },
-  { key: "cameras", label: "Traffic cams", description: "Caltrans road cameras" },
+  { key: "closures", label: "Road closures", description: IS_COLORADO ? "Boulder County and COtrip closures and restrictions" : REGION.chp511 ? "Highway closures and CHP flood reports" : "State highway closures from Caltrans" },
+  { key: "outages", label: "Power outages", description: IS_COLORADO ? "Xcel outage reports or county totals when unavailable" : `${REGION.utilities}, via Cal OES` },
+  { key: "cameras", label: "Traffic cams", description: IS_COLORADO ? "CDOT road cameras via COtrip" : "Caltrans road cameras" },
   { key: "radar", label: "Radar", description: "Rain over the last 50 minutes" },
 ];
+
+export const LAYER_INFO = IS_COLORADO
+  ? ALL_LAYER_INFO.filter(({ key }) => key !== "tides" && key !== "tsunami")
+  : ALL_LAYER_INFO;
 
 /** A small drawing of each layer's marker, matching what's on the map. */
 export function LayerGlyph({ layer, size = 20 }: { layer: LayerKey; size?: number }) {
@@ -178,11 +182,11 @@ export function LayerKeyDetail({ layer }: { layer: LayerKey }) {
             <Chip color={CLOSURE_STORM_FILL} shape="diamond">Flooding or storm</Chip>
             <Chip color={CLOSURE_FILL} shape="diamond">Roadwork or other</Chip>
           </ul>
-          {note("Bigger diamond and solid line: road fully closed. Smaller and dashed: some lanes closed. State highways only, not city streets.")}
+          {note(IS_COLORADO ? "Solid lines show full closures in the reported direction. Dashed lines show restrictions or reported flooding. Sources cover Boulder County roads and COtrip highways." : "Bigger diamond and solid line: road fully closed. Smaller and dashed: some lanes closed. State highways only, not city streets.")}
         </div>
       );
     case "outages":
-      return note("A bigger bolt means more customers are out. Shaded areas show where power is off.");
+      return note(IS_COLORADO ? "A lightning bolt marks an Xcel outage report. A marker labeled with a county name represents a county total." : "A bigger bolt means more customers are out. Shaded areas show where power is off.");
     case "cameras":
       return note("Appear once you zoom in. A blue border means live video.");
     case "radar":

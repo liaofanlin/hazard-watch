@@ -13,5 +13,5 @@ export function cameraFrames(currentUrl: string, count = 12): string[] {
 
 /** Bust browser caching once per minute so stills stay current. */
 export function freshImage(url: string, now = Date.now()): string {
-  return `${url}?t=${Math.floor(now / 60_000)}`;
+  return `${url}${url.includes("?") ? "&" : "?"}t=${Math.floor(now / 60_000)}`;
 }

@@ -4,7 +4,7 @@ import { formatRelative, formatTime } from "@/lib/format";
 import { CLOSURE_FILL, CLOSURE_STORM_FILL } from "@/components/map/mapIcons";
 import { BackButton } from "./AlertList";
 import { Card, SectionTitle } from "@/components/ui/Badge";
-import { REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 
 const colorOf = (c: RoadClosure) => (c.stormRelated ? CLOSURE_STORM_FILL : CLOSURE_FILL);
 
@@ -13,25 +13,34 @@ function Diamond({ color, size = 12 }: { color: string; size?: number }) {
 }
 
 /** Overview card: storm-related and full highway closures in effect now. */
-export function ClosureSummary({ closures, onSelect }: { closures: RoadClosure[]; onSelect: (s: Selection) => void }) {
+export function ClosureSummary({ closures, unavailableSources, onSelect }: {
+  closures: RoadClosure[];
+  unavailableSources?: string[];
+  onSelect: (s: Selection) => void;
+}) {
   const storm = closures.filter((c) => c.stormRelated);
-  const shown = [...storm, ...closures.filter((c) => !c.stormRelated && c.full)].slice(0, 6);
+  const full = closures.filter((c) => !c.stormRelated && c.full);
+  const other = IS_COLORADO ? closures.filter((c) => !c.stormRelated && !c.full) : [];
+  const shown = [...storm, ...full, ...other].slice(0, 6);
 
   return (
     <Card>
-      <SectionTitle>Highway closures</SectionTitle>
+      <SectionTitle>{IS_COLORADO ? "Road closures and restrictions" : "Highway closures"}</SectionTitle>
       <p className="text-sm">
         {storm.length > 0 ? (
           <>
             <span className="font-semibold" style={{ color: CLOSURE_STORM_FILL }}>
-              {storm.length} closed by flooding or storm damage
+              {storm.length} reports of flooding or storm damage
             </span>{" "}
-            · {closures.length} closures in effect
+            · {closures.length} {IS_COLORADO ? "reported road segments" : "closures in effect"}
           </>
         ) : (
-          <>No flooding or storm closures reported right now · {closures.length} roadwork closures in effect</>
+          <>{IS_COLORADO ? `${closures.length} reported segments with closures or limited access` : `No flooding or storm closures reported right now · ${closures.length} roadwork closures in effect`}</>
         )}
       </p>
+      {Boolean(unavailableSources?.length) && (
+        <p role="status" className="mt-1 text-xs text-muted">Data unavailable: {unavailableSources?.join(", ")}.</p>
+      )}
       {shown.length > 0 && (
         <ul className="-mx-2 mt-2 divide-y divide-border">
           {shown.map((c) => (
@@ -56,16 +65,19 @@ export function ClosureSummary({ closures, onSelect }: { closures: RoadClosure[]
         </ul>
       )}
       <p className="mt-2 text-[11px] text-muted">
-        Sources: Caltrans lane closures{REGION.chp511 && " and CHP flood reports via 511.org"}. State highways and bridges only; city and
-        county roads aren&apos;t included.
+        {IS_COLORADO
+          ? "Sources: Boulder County Public Works and CDOT COtrip. Check Denver DOTI for municipal street closures."
+          : `Sources: Caltrans lane closures${REGION.chp511 ? " and CHP flood reports via 511.org" : ""}. State highways and bridges only.`}
       </p>
     </Card>
   );
 }
 
 export function ClosureDetail({ closure: c, onBack }: { closure: RoadClosure; onBack: () => void }) {
+  const isBoulder = c.source === "boulder-county";
+  const isCOtrip = c.source === "cotrip";
   const rows: [string, string][] = [
-    ["Lanes", closureLanes(c)],
+    [isBoulder || isCOtrip ? "Access" : "Lanes", closureLanes(c)],
     ["Reason", c.reason],
     ["Where", [c.facility, c.nearby, c.county].filter(Boolean).join(" · ") || "—"],
     [c.source === "chp" ? "Reported" : "In place since", c.started ? `${formatTime(c.started)} (${formatRelative(c.started)})` : "—"],
@@ -85,7 +97,7 @@ export function ClosureDetail({ closure: c, onBack }: { closure: RoadClosure; on
       </div>
       {c.stormRelated && (
         <p className="rounded-lg px-3 py-2 text-xs font-medium" style={{ background: `${CLOSURE_STORM_FILL}18`, color: CLOSURE_STORM_FILL }}>
-          Closed because of {c.reason.toLowerCase()}. Turn around, don&apos;t drown: 6 inches of fast-moving water can knock over an adult, and 12 inches can carry away most cars.
+          Source report: {c.reason}. Turn around, don&apos;t drown: 6 inches of fast-moving water can knock over an adult, and 12 inches can carry away most cars.
         </p>
       )}
       <dl className="space-y-1.5 text-[13px]">
@@ -99,10 +111,10 @@ export function ClosureDetail({ closure: c, onBack }: { closure: RoadClosure; on
       <p className="text-[11px] leading-snug text-muted">
         {c.source === "chp"
           ? "Reported by the California Highway Patrol through 511.org. Conditions change fast and the report may lag what's on the road."
-          : "From the Caltrans lane closure system."}{" "}
+          : isBoulder ? "From Boulder County Public Works." : isCOtrip ? "From CDOT COtrip." : "From the Caltrans lane closure system."}{" "}
         Check{" "}
-        <a href="https://quickmap.dot.ca.gov/" target="_blank" rel="noreferrer" className="underline">
-          Caltrans QuickMap
+        <a href={isBoulder ? "https://bouldercounty.gov/transportation/closures-and-construction/" : isCOtrip ? "https://www.cotrip.org/" : "https://quickmap.dot.ca.gov/"} target="_blank" rel="noreferrer" className="underline">
+          {isBoulder ? "Boulder County closures" : isCOtrip ? "COtrip" : "Caltrans QuickMap"}
         </a>{" "}
         or call 511 before you go.
       </p>

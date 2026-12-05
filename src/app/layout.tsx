@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
-import { REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,29 +21,33 @@ const SHARE_IMAGE = {
   alt: `${REGION.name}: live flood conditions for ${REGION.id === "bay" ? "the SF Bay Area" : REGION.place}`,
 };
 
+const DESCRIPTION = IS_COLORADO
+  ? "Live NWS weather alerts, river gauges, radar, and a 48-hour flood outlook for Denver–Boulder."
+  : `Live flood alerts, creek gauges, and tide outlook for ${REGION.id === "bay" ? "the San Francisco Bay Area" : REGION.place}.`;
+
 const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const siteUrl = REGION.siteUrl ?? (productionHost ? `https://${productionHost}` : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: REGION.name,
-  description: `Live flood alerts, creek gauges, and tide outlook for ${REGION.id === "bay" ? "the San Francisco Bay Area" : REGION.place}.`,
+  description: DESCRIPTION,
   applicationName: REGION.name,
   // Installed to the iPhone home screen: full-screen, with the status bar over our dark header color.
   appleWebApp: {
     capable: true,
-    title: "Flood Watch",
+    title: REGION.watchName,
     statusBarStyle: "black-translucent",
   },
   openGraph: {
     title: REGION.name,
-    description: `Live flood conditions for ${REGION.id === "bay" ? "the SF Bay Area" : REGION.place}: NWS alerts, evacuations, creek gauges, ${REGION.tideLayer.toLowerCase()}, road closures, power outages, and traffic cams.`,
+    description: IS_COLORADO ? DESCRIPTION : `Live flood conditions for ${REGION.id === "bay" ? "the SF Bay Area" : REGION.place}: NWS alerts, evacuations, creek gauges, ${REGION.tideLayer.toLowerCase()}, road closures, power outages, and traffic cams.`,
     url: "/",
     siteName: REGION.name,
     type: "website",
-    images: [SHARE_IMAGE],
+    images: IS_COLORADO ? undefined : [SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", images: [SHARE_IMAGE] },
+  twitter: IS_COLORADO ? { card: "summary" } : { card: "summary_large_image", images: [SHARE_IMAGE] },
 };
 
 export const viewport: Viewport = {

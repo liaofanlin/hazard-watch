@@ -1,5 +1,6 @@
 "use client";
 
+import { REGION } from "@/lib/region";
 import { useId } from "react";
 import type { TimePoint } from "@/types/flood";
 import { useNow } from "@/hooks/useNow";
@@ -27,7 +28,7 @@ interface Props {
 
 const W = 360;
 const PAD = { top: 10, right: 8, bottom: 22, left: 34 };
-const TZ = "America/Los_Angeles";
+const TZ = REGION.timeZone;
 
 const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" });
 const hourFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" });

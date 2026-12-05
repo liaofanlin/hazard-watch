@@ -46,9 +46,27 @@ Everything here is deliberately simple and explainable, and labeled as an estima
 - **Tidal gauges:** gauges near the Bay rise and fall with the tide. They're detected by correlating each gauge with itself one tidal day (~24.8 h) earlier, and are excluded from runoff trends and flood-stage estimates.
 - **Outlook:** rain (next 6 h vs. last 6 h), creek trends, upcoming risky high tides, and active warnings each vote *worse*, *better*, or *neutral* and add a plain-language reason. The app won't call conditions "improving" while warnings are active or meaningful rain is still forecast.
 
+## Denver–Boulder Hazard Watch
+
+Deploy the same repository as a third Vercel project with `NEXT_PUBLIC_REGION=denver-boulder`. Set
+`NEXT_PUBLIC_DENVER_BOULDER_SITE_URL` to the project’s public HTTPS URL on all deployments so the region switcher can link to it. Set
+`NEXT_PUBLIC_SOCAL_SITE_URL` to override the default SoCal deployment, `https://bay-flood-socal.vercel.app`.
+Redeploy after changing either build-time setting.
+
+The Colorado dashboard shows NWS alerts for winter weather, severe thunderstorms, tornadoes, flooding, high winds,
+extreme temperatures, and fire weather. It also shows NOAA river gauges, the NWS precipitation forecast, IEM radar,
+and a 48-hour flood outlook. The map is centered on the Denver–Boulder corridor.
+The road layer uses Boulder County Public Works' medium- and long-term closure and limited-access reports.
+COtrip supplies current state-highway closures and restrictions, plus traffic-camera stills and live video where available.
+Use the Denver DOTI link for downtown street closures.
+The map shows Xcel Energy outage reports and available restoration estimates. If Xcel’s feed is unavailable,
+Power Out Map county totals are displayed with representative county markers. The evacuation layer shows
+active areas from Boulder County’s official map. Check local emergency authorities for alerts outside that feed.
+Utility links provide incident locations and restoration details. Official links also cover evacuation alerts and active fires.
+
 ## Running locally
 
-Requires Node.js 20+ and npm. No API keys or `.env` file needed.
+Requires Node.js 20+ and npm. No API keys or `.env` file needed for the default Bay build. To preview Colorado, run `NEXT_PUBLIC_REGION=denver-boulder npm run dev`.
 
 ```bash
 npm install   # also copies MapLibre's worker into public/maplibre/

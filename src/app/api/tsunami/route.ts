@@ -1,7 +1,9 @@
+import { IS_COLORADO } from "@/lib/region";
 import { cachedJson, errorJson } from "@/lib/http";
 import { getTsunamiZones } from "@/lib/api/tsunami";
 
 export async function GET() {
+  if (IS_COLORADO) return errorJson("Tsunami hazard maps are unavailable for Denver–Boulder", 404);
   try {
     // Static hazard maps: cache at the edge for a day, serve stale for a week.
     return cachedJson({ zones: await getTsunamiZones(), fetchedAt: new Date().toISOString() }, 86_400, 604_800);

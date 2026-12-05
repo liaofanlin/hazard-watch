@@ -5,6 +5,7 @@ import type { Selection } from "@/types/flood";
 import { useFloodData } from "@/hooks/useFloodData";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLayers } from "@/hooks/useLayers";
+import { IS_COLORADO } from "@/lib/region";
 import { formatRelative } from "@/lib/format";
 import { AppHeader } from "@/components/brand/AppHeader";
 import { useTsunamiZones } from "@/hooks/useTsunamiZones";
@@ -38,7 +39,7 @@ export function FloodDashboard() {
     },
     [autoTsunami, setLayers],
   );
-  const tsunami = useTsunamiZones(layers.tsunami);
+  const tsunami = useTsunamiZones(!IS_COLORADO && layers.tsunami);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [focus, setFocus] = useState<[number, number] | null>(null);
   const [snap, setSnap] = useState<Snap>("peek");
@@ -117,7 +118,7 @@ export function FloodDashboard() {
       ) : (
         <aside
           className="flex min-h-0 flex-col border-r border-border bg-background md:order-1 md:w-[400px] md:flex-none md:pt-[env(safe-area-inset-top)]"
-          aria-label="Flood conditions"
+          aria-label={IS_COLORADO ? "Hazard conditions" : "Flood conditions"}
         >
           <AppHeader offline={data.offline} status={status} />
           <div className="min-h-0 flex-1 overflow-y-auto">{body}</div>

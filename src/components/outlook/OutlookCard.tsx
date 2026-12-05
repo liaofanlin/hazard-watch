@@ -1,5 +1,6 @@
 "use client";
 
+import { IS_COLORADO } from "@/lib/region";
 import type { Outlook, OutlookDirection, OutlookMoment } from "@/types/flood";
 import { CATEGORY_COLOR } from "@/lib/categories";
 import { formatRelative, formatTime } from "@/lib/format";
@@ -96,7 +97,9 @@ export function OutlookCard({ outlook, error, onFocus }: Props) {
       )}
 
       <p className="text-[11px] leading-snug text-muted">
-        Estimates built from NWS rain forecasts, official river forecasts, recent gauge trends, and tide predictions.
+        {IS_COLORADO
+          ? "Estimates based on NWS rain forecasts, official river forecasts, recent gauge trends, and flood alerts."
+          : "Estimates built from NWS rain forecasts, official river forecasts, recent gauge trends, and tide predictions."}{" "}
         Not an official forecast.
       </p>
     </Card>

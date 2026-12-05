@@ -7,15 +7,16 @@ import { useNow } from "@/hooks/useNow";
 interface Props {
   imageUrl: string;
   name: string;
+  history?: boolean;
 }
 
 /**
  * Steps through Caltrans' 12 previous stills plus the current one, so you can
  * see whether water or traffic is changing. Frames that fail to load are skipped.
  */
-export function CameraTimelapse({ imageUrl, name }: Props) {
+export function CameraTimelapse({ imageUrl, name, history = true }: Props) {
   const now = useNow(60_000);
-  const frames = useMemo(() => cameraFrames(imageUrl).map((u) => freshImage(u, now)), [imageUrl, now]);
+  const frames = useMemo(() => (history ? cameraFrames(imageUrl) : [imageUrl]).map((u) => freshImage(u, now)), [history, imageUrl, now]);
   const [index, setIndex] = useState(frames.length - 1);
   const [playing, setPlaying] = useState(false);
   const [broken, setBroken] = useState<Set<number>>(new Set());
@@ -47,19 +48,29 @@ export function CameraTimelapse({ imageUrl, name }: Props) {
   return (
     <div className="space-y-2">
       <div className="relative aspect-video overflow-hidden rounded-lg bg-surface-muted">
-        {!loaded && <div className="absolute inset-0 animate-pulse bg-surface-muted" aria-hidden />}
+        {!loaded && !broken.has(index) && <div className="absolute inset-0 animate-pulse bg-surface-muted" aria-hidden />}
+        {broken.has(index) && <p className="absolute inset-0 grid place-items-center p-3 text-center text-xs text-muted">Camera image unavailable</p>}
         {/* eslint-disable-next-line @next/next/no-img-element -- remote, frequently changing camera stills */}
         <img
           src={frames[index]}
           alt={`${name}, ${latest ? "latest image" : `${frames.length - 1 - index} frames ago`}`}
-          className="h-full w-full object-cover"
-          onLoad={() => setLoaded(true)}
+          className={broken.has(index) ? "invisible" : "h-full w-full object-cover"}
+          onLoad={() => {
+            setLoaded(true);
+            setBroken((previous) => {
+              if (!previous.has(index)) return previous;
+              const next = new Set(previous);
+              next.delete(index);
+              return next;
+            });
+          }}
+          onError={() => setBroken((previous) => new Set(previous).add(index))}
         />
         <span className="absolute left-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
           {latest ? "LATEST" : `−${frames.length - 1 - index} frames`}
         </span>
       </div>
-      <div className="flex items-center gap-2">
+      {frames.length > 1 && <div className="flex items-center gap-2">
         <button
           type="button"
           onClick={() => setPlaying((p) => !p)}
@@ -80,7 +91,7 @@ export function CameraTimelapse({ imageUrl, name }: Props) {
           className="flex-1 accent-[var(--accent)]"
           aria-label="Choose frame, oldest to latest"
         />
-      </div>
+      </div>}
     </div>
   );
 }

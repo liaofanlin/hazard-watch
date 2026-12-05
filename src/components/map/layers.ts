@@ -66,10 +66,10 @@ export function closureLinesGeoJson(closures: RoadClosure[]): FeatureCollection 
   return {
     type: "FeatureCollection",
     features: closures
-      .filter((c) => c.endLat != null && c.endLon != null)
+      .filter((c) => c.geometry || (c.endLat != null && c.endLon != null))
       .map((c) => ({
         type: "Feature",
-        geometry: { type: "LineString", coordinates: [[c.lon, c.lat], [c.endLon!, c.endLat!]] },
+        geometry: c.geometry ?? { type: "LineString", coordinates: [[c.lon, c.lat], [c.endLon!, c.endLat!]] },
         properties: { id: c.id, full: c.full ? 1 : 0, storm: c.stormRelated ? 1 : 0 },
       })),
   };
@@ -237,6 +237,22 @@ export const OVERLAY_LAYERS = [
       "symbol-sort-key": ["get", "customers"],
     },
   },
+  {
+    id: "county-outages-point",
+    type: "symbol",
+    source: "county-outages",
+    layout: {
+      "icon-image": "outage",
+      "icon-size": 0.9,
+      "text-field": ["concat", ["get", "county"], " · ", ["to-string", ["get", "customers"]]],
+      "text-size": 11,
+      "text-offset": [0, 1.2],
+      "text-anchor": "top",
+      "text-optional": true,
+      "symbol-sort-key": ["-", ["get", "customers"]],
+    },
+    paint: { "text-color": OUTAGE_COLOR, "text-halo-color": "#fff", "text-halo-width": 1.6 },
+  },
   // Road closures: diamonds (road-sign shape). Blue = flooding/storm, orange = roadwork.
   // Full closures are larger with a solid line; lane closures smaller and dashed.
   {
@@ -346,7 +362,7 @@ export const LAYER_IDS: Record<LayerKey, string[]> = {
   gauges: ["gauges-risk-pulse", "gauges-risk-ring", "gauges-circle", "gauges-selected"],
   tides: [],
   closures: ["closures-line", "closures-line-partial", "closures-point"],
-  outages: ["outage-areas-fill", "outage-areas-line", "outages-point"],
+  outages: ["outage-areas-fill", "outage-areas-line", "outages-point", "county-outages-point"],
   cameras: ["cameras-cluster", "cameras-point"],
   radar: [], // managed by useRadar (frames swap by opacity)
 };

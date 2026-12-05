@@ -9,7 +9,7 @@ import { LiveVideo } from "./LiveVideo";
 
 export function CameraDetail({ camera, onBack }: { camera: TrafficCamera; onBack: () => void }) {
   const [live, setLive] = useState(false);
-  const meta = [camera.route, camera.direction && `${camera.direction}bound`, camera.nearby, `${camera.county} County`]
+  const meta = [camera.route, camera.direction && `${camera.direction}bound`, camera.nearby, camera.county && `${camera.county} County`]
     .filter(Boolean)
     .join(" · ");
 
@@ -20,7 +20,7 @@ export function CameraDetail({ camera, onBack }: { camera: TrafficCamera; onBack
         <h2 className="text-base font-semibold">{camera.name}</h2>
         <p className="text-xs text-muted">{meta}</p>
       </div>
-      <CameraTimelapse key={camera.id} imageUrl={camera.imageUrl} name={camera.name} />
+      <CameraTimelapse key={camera.id} imageUrl={camera.imageUrl} name={camera.name} history={camera.source !== "cdot"} />
       {camera.streamUrl &&
         (live ? (
           <LiveVideo key={camera.streamUrl} src={camera.streamUrl} title={camera.name} />
@@ -34,7 +34,7 @@ export function CameraDetail({ camera, onBack }: { camera: TrafficCamera; onBack
           </button>
         ))}
       <p className="text-[11px] leading-snug text-muted">
-        Caltrans camera. Stills refresh every few minutes. Never stop on a freeway or drive into water to look.
+        {camera.source === "cdot" ? "CDOT camera via COtrip." : "Caltrans camera."} Stills refresh periodically. Never stop on a freeway or drive into water to look.
       </p>
     </Card>
   );

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { Map as MlMap, Marker } from "maplibre-gl";
 import { cn } from "@/lib/format";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { REGION, SISTER, inRegion, regionAt } from "@/lib/region";
+import { OTHER_SITES, REGION, inRegion, regionAt } from "@/lib/region";
 
 type MapLib = typeof import("maplibre-gl");
 type Status = "idle" | "locating" | "located" | "error";
@@ -90,10 +90,12 @@ export function useLocate(map: RefObject<MlMap | null>, ml: RefObject<MapLib | n
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const lngLat: [number, number] = [coords.longitude, coords.latitude];
-        if (SISTER.siteUrl && regionAt(...lngLat) === SISTER.id) {
+        const target = regionAt(...lngLat);
+        const nearby = OTHER_SITES.find((site) => site.id === target);
+        if (nearby?.siteUrl) {
           // ~10 m precision is plenty for a map dot.
-          setMessage(`You're in ${SISTER.place}. Opening ${SISTER.name}…`);
-          window.open(`${SISTER.siteUrl}/#here=${coords.latitude.toFixed(4)},${coords.longitude.toFixed(4)}`, "_self");
+          setMessage(`You're in ${nearby.place}. Opening ${nearby.name}…`);
+          window.open(`${nearby.siteUrl}/#here=${coords.latitude.toFixed(4)},${coords.longitude.toFixed(4)}`, "_self");
           return;
         }
         showAt(lngLat);

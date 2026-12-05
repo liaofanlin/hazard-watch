@@ -11,6 +11,14 @@ function row(label: string, value: string): string {
   </div>`;
 }
 
+export function countyOutagePopupHtml(county: string, customers: number): string {
+  return `<div style="min-width:180px;padding:4px">
+    <strong>${esc(county)}</strong>
+    ${row("Reported without power", customers.toLocaleString())}
+    <small>County total · Power Out Map</small>
+  </div>`;
+}
+
 export function outagePopupHtml(o: PowerOutage): string {
   const customers = `${o.customers.toLocaleString()} customer${o.customers === 1 ? "" : "s"}`;
   return `<div style="min-width:210px;max-width:260px">

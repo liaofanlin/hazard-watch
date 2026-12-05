@@ -33,7 +33,7 @@ export function Wordmark({ tone = "auto", size = "sm", tagline, className }: Pro
           )}
         >
           <span className="font-light opacity-90">{REGION.brand} </span>
-          <span className="font-bold">Flood Watch</span>
+          <span className="font-bold">{REGION.watchName}</span>
         </span>
         {tagline && (
           <span

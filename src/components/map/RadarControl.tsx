@@ -1,11 +1,12 @@
 "use client";
 
+import { REGION } from "@/lib/region";
 import { useState } from "react";
 import { RADAR_FRAMES, type RadarState } from "./radar";
 import { RADAR_GRADIENT } from "./layerLegend";
 import { useIsMobile } from "@/hooks/useIsMobile";
 
-const TZ = "America/Los_Angeles";
+const TZ = REGION.timeZone;
 const timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" });
 
 /** NWS reflectivity palette, light drizzle → intense rain/hail. */

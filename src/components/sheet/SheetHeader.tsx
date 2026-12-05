@@ -3,6 +3,7 @@
 import Image from "next/image";
 import type { EvacuationZone, FloodAlert, Outlook } from "@/types/flood";
 import { evacuationHeadline } from "@/lib/evacuations";
+import { IS_COLORADO, REGION } from "@/lib/region";
 import { ALERT_RANK } from "@/lib/categories";
 
 const DIRECTION = {
@@ -28,7 +29,7 @@ export function SheetHeader({ evacuations, alerts, outlook, status, offline }: P
     ? evac.text
     : top
       ? `${top.event}${alerts.length > 1 ? ` +${alerts.length - 1} more` : ""}`
-      : "No active flood alerts";
+      : IS_COLORADO ? "No active weather alerts" : "No active flood alerts";
   const dir = outlook ? DIRECTION[outlook.direction] : null;
 
   return (
@@ -49,14 +50,14 @@ export function SheetHeader({ evacuations, alerts, outlook, status, offline }: P
             className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${offline ? "bg-slate-300" : "bg-emerald-300"}`}
             aria-hidden
           />
-          {status}
+          {IS_COLORADO ? `${REGION.placeShort} · ${status}` : status}
         </p>
       </div>
       {/* During an evacuation the headline needs the room; the outlook is one tap away. */}
       {dir && !evac && (
         <span
           className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${dir.className}`}
-          aria-label={`48-hour outlook: ${dir.label}`}
+          aria-label={`48-hour flood outlook: ${dir.label}`}
         >
           {dir.arrow} {dir.label}
         </span>

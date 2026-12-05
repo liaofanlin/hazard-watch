@@ -1,10 +1,12 @@
 import type { OutageReport, PowerOutage, Selection } from "@/types/flood";
+import { IS_COLORADO } from "@/lib/region";
 import { formatRelative, formatTime } from "@/lib/format";
 import { OUTAGE_COLOR } from "@/components/map/layers";
 import { BackButton } from "./AlertList";
 import { Card, SectionTitle } from "@/components/ui/Badge";
 
 export function OutageSummary({ report, onSelect }: { report: OutageReport; onSelect: (s: Selection) => void }) {
+  const countyTotals = report.countyTotalsUpdatedAt;
   const largest = [...report.outages].sort((a, b) => b.customers - a.customers).slice(0, 5);
   const maxCounty = Math.max(...report.byCounty.map((c) => c.customers), 1);
 
@@ -15,7 +17,9 @@ export function OutageSummary({ report, onSelect }: { report: OutageReport; onSe
         <span className="text-lg font-semibold tabular-nums" style={{ color: OUTAGE_COLOR }}>
           {report.totalCustomers.toLocaleString()}
         </span>{" "}
-        customers without power across {report.outages.length.toLocaleString()} outages
+        {countyTotals
+          ? "customers reported without power in covered counties"
+          : `${IS_COLORADO ? "Xcel customers" : "customers"} without power across ${report.outages.length.toLocaleString()} reported outages`}
       </p>
 
       {report.byCounty.length > 0 && (
@@ -59,7 +63,15 @@ export function OutageSummary({ report, onSelect }: { report: OutageReport; onSe
           </ul>
         </>
       )}
-      <p className="mt-2 text-[11px] text-muted">Source: Cal OES statewide outage map, mirrored from PG&amp;E. Updates about every 15 minutes.</p>
+      <p className="mt-2 text-[11px] text-muted">
+        {countyTotals ? (
+          <>Xcel outage locations unavailable. County totals from <a href="https://poweroutmap.com/state/co/" className="underline">Power Out Map</a> · Updated {formatTime(countyTotals)}.</>
+        ) : IS_COLORADO ? (
+          <>Source: <a href="https://www.outagemap-xcelenergy.com/outagemap/?state=CO" className="underline">Xcel Energy’s public outage map</a>. Covers Xcel reports within the map area.</>
+        ) : (
+          <>Source: Cal OES statewide outage map. Updates about every 15 minutes.</>
+        )}
+      </p>
     </Card>
   );
 }
@@ -92,7 +104,12 @@ export function OutageDetail({ outage, onBack }: { outage: PowerOutage; onBack: 
         ))}
       </dl>
       <p className="text-[11px] leading-snug text-muted">
-        Treat downed lines as live and stay out of standing water near them. Report hazards to PG&amp;E at 1-800-743-5000.
+        Treat downed lines as live and stay out of standing water near them.{" "}
+        {IS_COLORADO ? (
+          <a href="https://www.outagemap-xcelenergy.com/outagemap/?state=CO" className="underline">Check the Xcel outage map</a>
+        ) : (
+          <>Report hazards to PG&amp;E at 1-800-743-5000.</>
+        )}
       </p>
     </Card>
   );

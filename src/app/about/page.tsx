@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark, WaveEdge } from "@/components/brand/Wordmark";
-import { REGION, SISTER } from "@/lib/region";
+import { IS_COLORADO, OTHER_SITES, REGION } from "@/lib/region";
 
 export const metadata: Metadata = {
   title: `About · ${REGION.name}`,
@@ -10,7 +10,16 @@ export const metadata: Metadata = {
 
 const REPO = "https://github.com/mcsplat/bay-flood";
 
-const SOURCES: [string, string, string][] = [
+const SOURCES: [string, string, string][] = IS_COLORADO ? [
+  ["National Weather Service", "Winter weather, severe thunderstorms, tornadoes, floods, high winds, extreme temperatures, and fire weather", "about every 2 minutes"],
+  ["National Weather Service", "Gridded precipitation forecast for six locations", "about every 15 minutes"],
+  ["NOAA National Water Prediction Service", "Creek and river levels, flood stages, and official river forecasts", "about every 5 minutes"],
+  ["Iowa Environmental Mesonet", "NWS NEXRAD radar mosaic", "about every 5 minutes"],
+  ["Boulder County Public Works", "Reported medium- and long-term road closures and access restrictions", "about every 5 minutes"],
+  ["CDOT COtrip", "Highway closures, lane restrictions, and traffic cameras", "closures about every 2 minutes, cameras about every 15 minutes"],
+  ["Xcel Energy", "Reported outage points and restoration estimates where available. Power Out Map provides county totals if the Xcel feed is unavailable.", "about every 5 minutes"],
+  ["Boulder County Office of Disaster Management", "Active evacuation orders, warnings, and shelter-in-place orders on the county map", "about every minute"],
+] : [
   ["National Weather Service", "Flood, flash flood, coastal flood, and surf alerts, plus the rain forecast", "about every 2 minutes"],
   ["Cal OES evacuation zones", "County evacuation orders, warnings, and shelter-in-place zones", "about every 2 minutes"],
   ["NOAA Tides & Currents", `${REGION.tidePanel}, predicted tides, and flood thresholds`, "about every 6 minutes"],
@@ -59,21 +68,18 @@ export default function AboutPage() {
       <Section title="Why I built this">
         <p>
           When a big storm rolls through {REGION.place}, the information you need is scattered: weather alerts in one
-          place, creek gauges in another, tide tables somewhere else, outage maps and traffic cameras on yet more
-          sites. Wildfire season has apps that pull everything into a single, live picture. Flooding deserved the
+          place, creek gauges in another, and {IS_COLORADO ? "fire and road information" : "tide tables and traffic cameras"} on other sites. Wildfire season has apps that pull everything into a single, live picture. Flooding deserved the
           same.
         </p>
         <p>
           The goal is simple: help people see what&apos;s happening right now, and which way things are heading, so
           they can make better decisions about where to go and when to stay put.
         </p>
-        {SISTER.siteUrl && (
-          <p>
-            Looking for {SISTER.place}?{" "}
-            <a href={SISTER.siteUrl} className="font-medium text-accent underline-offset-2 hover:underline">
-              {SISTER.name}
-            </a>{" "}
-            uses the same sources and works the same way.
+        {OTHER_SITES.length > 0 && (
+          <p className="flex flex-wrap gap-x-3 gap-y-1">
+            {OTHER_SITES.map((site) => (
+              <a key={site.id} href={site.siteUrl} className="font-medium text-accent underline">{site.name}</a>
+            ))}
           </p>
         )}
       </Section>
@@ -81,7 +87,7 @@ export default function AboutPage() {
       <Section title="Where the data comes from">
         <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
           {SOURCES.map(([name, what, how]) => (
-            <li key={name} className="px-4 py-3">
+            <li key={what} className="px-4 py-3">
               <p className="text-sm font-medium">{name}</p>
               <p className="text-sm text-muted">
                 {what} · refreshed {how}
@@ -90,8 +96,9 @@ export default function AboutPage() {
           ))}
         </ul>
         <p>
-          Estimates such as projected high tides and trend directions are calculated by this app from that data. They
-          are labeled as estimates wherever they appear.
+          {IS_COLORADO
+            ? "The app calculates the 48-hour flood outlook from precipitation forecasts, river conditions, and flood alerts. Fire-weather alerts describe conditions that favor fire spread. See the official links on the map for current fires, evacuation instructions, outages, and roads."
+            : "The app calculates estimates such as projected high tides and trend directions from these data and labels them as estimates."}
         </p>
       </Section>
 

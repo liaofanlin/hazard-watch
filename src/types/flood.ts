@@ -1,4 +1,4 @@
-import type { FeatureCollection, Geometry } from "geojson";
+import type { FeatureCollection, Geometry, LineString, MultiLineString, Point } from "geojson";
 
 /** Unified flood severity scale, aligned with NWS river/coastal flood categories. */
 export type FloodCategory =
@@ -154,14 +154,18 @@ export interface PowerOutage {
 
 export interface OutageReport {
   outages: PowerOutage[];
-  /** Outage footprints from the utility map, keyed by incident id in properties.id */
+  /** Utility outage footprints, where the source provides them. */
   areas: FeatureCollection;
   totalCustomers: number;
-  byCounty: { county: string; outages: number; customers: number }[];
+  byCounty: { county: string; outages: number | null; customers: number }[];
+  countyTotalsUpdatedAt?: string;
+  /** Representative points for county totals, never individual outage locations. */
+  countyMarkers?: FeatureCollection<Point, { id: string; county: string; customers: number }>;
 }
 
 export interface TrafficCamera {
   id: string;
+  source?: "cdot";
   name: string;
   route: string;
   direction: string;
@@ -175,11 +179,10 @@ export interface TrafficCamera {
   streamUrl: string | null;
 }
 
-/** A Caltrans highway closure that is in effect now. */
+/** A reported road closure or access restriction. */
 export interface RoadClosure {
   id: string;
-  /** Caltrans lane closure, or a CHP incident report via 511 */
-  source: "caltrans" | "chp";
+  source: "caltrans" | "chp" | "boulder-county" | "cotrip";
   route: string;
   /** "North", "East / West", … */
   direction: string;
@@ -210,6 +213,8 @@ export interface RoadClosure {
   /** End of the closed stretch, when it differs from the start */
   endLat: number | null;
   endLon: number | null;
+  /** Reported road alignment, when the source provides it. */
+  geometry?: LineString | MultiLineString;
 }
 
 export type EvacuationStatus = "order" | "warning" | "advisory" | "shelter";

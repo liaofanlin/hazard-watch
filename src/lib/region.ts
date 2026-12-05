@@ -1,10 +1,10 @@
 /**
- * One codebase, two sites. Each Vercel project sets NEXT_PUBLIC_REGION at build time:
+ * One codebase, three sites. Each Vercel project sets NEXT_PUBLIC_REGION at build time:
  * unset or "bay" selects the Bay Area, and "socal" selects Southern California.
- * Set NEXT_PUBLIC_SOCAL_SITE_URL once the Southern California deployment has a URL.
+ * "denver-boulder" selects Colorado. Set each regional site URL after deployment.
  */
 
-export type RegionId = "bay" | "socal";
+export type RegionId = "bay" | "socal" | "denver-boulder";
 
 export interface Station {
   id: string;
@@ -16,7 +16,10 @@ export interface Station {
 export interface Region {
   id: RegionId;
   siteUrl: string | undefined;
-  /** Wordmark's light first word: "Bay" Flood Watch, "SoCal" Flood Watch */
+  state: "CA" | "CO";
+  timeZone: string;
+  watchName: string;
+  /** Location text in the wordmark. */
   brand: string;
   /** Short name on switch links: "Switch to SF Bay" */
   switchLabel: string;
@@ -53,6 +56,9 @@ export interface Region {
 
 const BAY: Region = {
   id: "bay",
+  state: "CA",
+  timeZone: "America/Los_Angeles",
+  watchName: "Flood Watch",
   siteUrl: "https://bay-flood-test.vercel.app",
   brand: "Bay",
   switchLabel: "SF Bay",
@@ -99,7 +105,10 @@ const BAY: Region = {
 
 const SOCAL: Region = {
   id: "socal",
-  siteUrl: process.env.NEXT_PUBLIC_SOCAL_SITE_URL || undefined,
+  state: "CA",
+  timeZone: "America/Los_Angeles",
+  watchName: "Flood Watch",
+  siteUrl: process.env.NEXT_PUBLIC_SOCAL_SITE_URL || "https://bay-flood-socal.vercel.app",
   brand: "SoCal",
   switchLabel: "SoCal",
   name: "SoCal Flood Watch",
@@ -141,17 +150,65 @@ const SOCAL: Region = {
   utilities: "SCE, LADWP, SDG&E and other utilities",
 };
 
-export const REGION: Region = process.env.NEXT_PUBLIC_REGION === "socal" ? SOCAL : BAY;
+const DENVER_BOULDER: Region = {
+  id: "denver-boulder",
+  siteUrl: process.env.NEXT_PUBLIC_DENVER_BOULDER_SITE_URL || undefined,
+  state: "CO",
+  timeZone: "America/Denver",
+  watchName: "Hazard Watch",
+  brand: "Denver–Boulder",
+  switchLabel: "Denver–Boulder",
+  name: "Denver–Boulder Hazard Watch",
+  tagline: "Colorado Front Range",
+  place: "the Denver–Boulder area",
+  placeShort: "Denver–Boulder",
+  wide: "region-wide",
+  tideLayer: "",
+  tidePanel: "",
+  surgeStat: "",
+  tideDrains: "",
+  center: [-105.1, 39.91],
+  zoom: [8.2, 9],
+  bbox: { west: -105.73, south: 39.45, east: -104.45, north: 40.28 },
+  counties: ["Adams", "Arapahoe", "Boulder", "Broomfield", "Denver", "Jefferson"],
+  fips: ["008001", "008005", "008013", "008014", "008031", "008059"],
+  caltransDistricts: [],
+  tideStations: [],
+  rainPoints: [
+    { id: "nederland", name: "Nederland", lat: 39.9614, lon: -105.5108 },
+    { id: "boulder", name: "Boulder", lat: 40.015, lon: -105.2705 },
+    { id: "lyons", name: "Lyons", lat: 40.2247, lon: -105.2714 },
+    { id: "golden", name: "Golden", lat: 39.7555, lon: -105.2211 },
+    { id: "denver", name: "Denver", lat: 39.7392, lon: -104.9903 },
+    { id: "aurora", name: "Aurora", lat: 39.7294, lon: -104.8319 },
+  ],
+  chp511: false,
+  utilities: "Xcel Energy, United Power, CORE Electric",
+};
 
-/** The other site, offered when someone is there (or wants to go there). */
-export const SISTER: Region = REGION.id === "socal" ? BAY : SOCAL;
+export const REGIONS = [BAY, SOCAL, DENVER_BOULDER];
+export const REGION = REGIONS.find((r) => r.id === process.env.NEXT_PUBLIC_REGION) ?? BAY;
+export const IS_COLORADO = REGION.state === "CO";
+export const OTHER_SITES = REGIONS.filter((r) => r.id !== REGION.id && r.siteUrl);
+
+export const COLORADO_RESOURCES = [
+  { name: "Boulder emergency alerts and evacuations", url: "https://boulderodm.gov/emergency-home/" },
+  { name: "Denver emergency alerts", url: "https://www.denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Office-of-Emergency-Management/Alert-and-Warning" },
+  { name: "Current wildfire maps", url: "https://www.nifc.gov/fire-information/maps" },
+  { name: "COtrip highway closures and cameras", url: "https://www.cotrip.org/" },
+  { name: "Denver downtown street closures", url: "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Transportation-and-Infrastructure/Programs-Services/Right-of-Way-Services/Street-Occupancy/Downtown-Construction" },
+  { name: "Boulder County road closures", url: "https://bouldercounty.gov/transportation/maps/" },
+  { name: "Xcel Energy outage map", url: "https://www.outagemap-xcelenergy.com/outagemap/?state=CO" },
+  { name: "United Power outage map", url: "https://outages.unitedpower.com/outages" },
+  { name: "CORE Electric outage center", url: "https://core.coop/outages-safety/outage-center/" },
+];
 
 export const inRegion = (lon: number, lat: number, b = REGION.bbox) =>
   lon >= b.west && lon <= b.east && lat >= b.south && lat <= b.north;
 
 /** Which site covers a spot, if either. */
 export function regionAt(lon: number, lat: number): RegionId | null {
-  for (const r of [BAY, SOCAL]) if (inRegion(lon, lat, r.bbox)) return r.id;
+  for (const r of REGIONS) if (inRegion(lon, lat, r.bbox)) return r.id;
   return null;
 }
 

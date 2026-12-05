@@ -11,7 +11,7 @@ import { addMapIcons } from "./mapIcons";
 import { useMapPadding, useRiskPulse } from "./mapEffects";
 import { useTideMarkers } from "./tideMarkers";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 import { addRadarLayers, useRadar } from "./radar";
 import { RadarControl } from "./RadarControl";
 import { LocateButton, useLocate } from "./LocateButton";
@@ -74,7 +74,12 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, ev
       m.addControl(new ml.NavigationControl({ showCompass: false }), "top-right");
 
       m.on("load", () => {
-        for (const src of ["alerts", "tsunami", "evacuations", "outage-areas", "outages", "closures", "closure-lines", "gauges"]) {
+        if (IS_COLORADO) {
+          for (const id of ["boundary_county", "boundary_country_outline", "boundary_country_inner"]) {
+            if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", "none");
+          }
+        }
+        for (const src of ["alerts", "tsunami", "evacuations", "outage-areas", "outages", "county-outages", "closures", "closure-lines", "gauges"]) {
           m.addSource(src, { type: "geojson", data: EMPTY });
         }
         // ~800 cameras: cluster until street-level zoom.
@@ -116,6 +121,7 @@ export function FloodMap({ alerts, gauges, tides, outages, cameras, closures, ev
     if (!ready || !outages) return;
     setData("outages", outagesGeoJson(outages.outages));
     setData("outage-areas", outages.areas);
+    setData("county-outages", outages.countyMarkers ?? EMPTY);
   }, [ready, outages]);
 
   useEffect(() => {

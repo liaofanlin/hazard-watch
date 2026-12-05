@@ -1,5 +1,6 @@
 import type { RoadClosure } from "@/types/flood";
 import { formatTime } from "./format";
+import { REGION } from "./region";
 
 /** Plain-language wording for Caltrans closures, shared by the map label, popup and panel. */
 
@@ -20,6 +21,11 @@ export function closureHeadline(c: RoadClosure): string {
   // CHP reports: "Flooding on US-101" / "US-101 closed for flooding"
   if (c.source === "chp") return c.full ? `${c.route} closed for ${c.reason.toLowerCase()}` : `${c.reason} on ${c.route}`;
   const road = FACILITY[c.facility] ? `${c.route} ${FACILITY[c.facility]}` : c.route;
+  if (c.source === "cotrip") {
+    const directedRoad = c.direction && c.direction !== "Both" ? `${road} ${c.direction.toLowerCase()}bound` : road;
+    if (c.full) return `${directedRoad} closed`;
+    return `${directedRoad}: ${c.reason}`;
+  }
   if (c.full) return `${road} closed`;
   const kind = c.closureType === "Lane" ? "lane closure" : c.closureType.toLowerCase();
   return `${road} ${kind}`;
@@ -34,7 +40,7 @@ export function closureExtent(c: RoadClosure): string {
 
 /** "All lanes closed" / "1 of 2 lanes closed" / "Right HOV lane closed" */
 export function closureLanes(c: RoadClosure): string {
-  if (c.full) return "All lanes closed";
+  if (c.full) return c.source === "cotrip" && c.direction && c.direction !== "Both" ? `All ${c.direction.toLowerCase()}bound lanes closed` : "All lanes closed";
   if (c.lanesNote) return c.lanesNote;
   const n = Number(c.lanesClosed);
   const total = Number(c.totalLanes);
@@ -44,12 +50,12 @@ export function closureLanes(c: RoadClosure): string {
 
 /** "Tue 5:00 PM" within the week; "Mar 30, 2027" further out; "Until further notice" when open-ended. */
 export function closureEnds(c: RoadClosure, now = Date.now()): string {
-  if (!c.ends && c.source === "chp") return "Not yet known";
+  if (!c.ends && c.source !== "caltrans") return "Not yet known";
   if (c.endIndefinite || !c.ends) return "Until further notice";
   const t = Date.parse(c.ends);
   if (t - now < 6 * 86_400_000) return formatTime(c.ends);
   return new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Los_Angeles",
+    timeZone: REGION.timeZone,
     month: "short",
     day: "numeric",
     year: new Date(t).getFullYear() !== new Date(now).getFullYear() ? "numeric" : undefined,

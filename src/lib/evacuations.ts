@@ -1,5 +1,5 @@
 import type { EvacuationStatus, EvacuationZone } from "@/types/flood";
-import { REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 
 /** Evacuation wording and colors shared by the map, labels, sheet header and panel. */
 
@@ -49,4 +49,5 @@ export function evacuationHeadline(zones: EvacuationZone[]): { status: Evacuatio
 }
 
 /** Genasys Protect, where residents of most California counties look up their zone and its status. */
-export const ZONE_LOOKUP_URL = "https://protect.genasys.com/";
+export const ZONE_LOOKUP_URL = IS_COLORADO ? "https://www.boco.org/oeminfomap" : "https://protect.genasys.com/";
+export const ZONE_LOOKUP_NAME = IS_COLORADO ? "Boulder County’s official emergency map" : "Genasys Protect";

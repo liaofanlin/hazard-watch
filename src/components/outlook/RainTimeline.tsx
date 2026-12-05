@@ -9,7 +9,7 @@ const W = 360;
 const H = 92;
 const PAD = { top: 14, right: 6, bottom: 18, left: 26 };
 const HOUR = 3_600_000;
-const TZ = "America/Los_Angeles";
+const TZ = REGION.timeZone;
 const dayFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" });
 const hourFmt = new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", hourCycle: "h23" });
 
@@ -89,7 +89,9 @@ export function RainTimeline({ rain, moments }: Props) {
       </svg>
       <figcaption className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-muted">
         <span className="inline-flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-[#60a5fa]" aria-hidden />Rain ({REGION.id === "bay" ? "Bay" : "region"} average)</span>
-        <span className="inline-flex items-center gap-1"><span className="text-[9px]" aria-hidden>▲</span>Risky high tide</span>
+        {REGION.tideStations.length > 0 && (
+          <span className="inline-flex items-center gap-1"><span className="text-[9px]" aria-hidden>▲</span>Risky high tide</span>
+        )}
         <span className="inline-flex items-center gap-1"><span aria-hidden>●</span>River crest / flood stage</span>
         <span className="ml-auto tabular-nums">~{total.toFixed(2)} in next 48h</span>
       </figcaption>
