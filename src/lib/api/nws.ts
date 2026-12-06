@@ -7,6 +7,10 @@ import { getJson, mapLimit, settled } from "./http";
 /** SAME/FIPS codes for the region's counties. */
 const REGION_FIPS = new Set(REGION.fips);
 
+// Extend NWS coverage north and east to Greeley and Fort Morgan.
+const COLORADO_ALERT_BOUNDS = { ...REGION.bbox, north: 40.6, east: -103.55 };
+const COLORADO_ALERT_FIPS = new Set([...REGION.fips, "008123", "008087"]); // Weld, Morgan
+
 const WATER_EVENTS = /flood|hydrologic|coastal|surf|tsunami|surge|rain/i;
 const INLAND_FLOOD_EVENTS = /^(?:(?:flash |areal )?flood\b|hydrologic\b)/i;
 const FIRE_WEATHER_EVENTS = /^(?:red flag warning|fire weather watch)$/i;
@@ -22,7 +26,8 @@ export function isInlandFloodAlert(event: string) {
 }
 
 function matchesCounty(props: NwsAlertProps) {
-  return props.geocode?.SAME?.some((code) => REGION_FIPS.has(code)) ?? false;
+  const counties = IS_COLORADO ? COLORADO_ALERT_FIPS : REGION_FIPS;
+  return props.geocode?.SAME?.some((code) => counties.has(code)) ?? false;
 }
 
 interface NwsAlertProps {
@@ -78,11 +83,11 @@ export async function getAlerts(): Promise<FloodAlert[]> {
 
   const relevant = data.features.filter(({ properties: p }) => {
     if (!IS_COLORADO) return matchesCounty(p) && WATER_EVENTS.test(p.event);
-    // Fire-weather zones can straddle county boundaries. Other products use county
-    // codes when available and fall back to geometry when NWS only supplies zones.
-    if (FIRE_WEATHER_EVENTS.test(p.event)) return true;
-    const supported = isInlandFloodAlert(p.event) || COLORADO_WEATHER_EVENTS.some((pattern) => pattern.test(p.event));
-    return supported && (!p.geocode?.SAME?.length || matchesCounty(p));
+    // Resolve Colorado alert shapes before checking coverage. Forecast zones
+    // can cross county boundaries, so county codes are only a geometry fallback.
+    return FIRE_WEATHER_EVENTS.test(p.event)
+      || isInlandFloodAlert(p.event)
+      || COLORADO_WEATHER_EVENTS.some((pattern) => pattern.test(p.event));
   });
 
   const alerts = await mapLimit(relevant, 8, async ({ properties: p, geometry }) => ({
@@ -123,7 +128,7 @@ function overlapsColoradoBounds(geometry: Geometry): boolean {
   const polygons = geometry.type === "Polygon" ? [geometry.coordinates]
     : geometry.type === "MultiPolygon" ? geometry.coordinates
     : [];
-  const area = REGION.bbox;
+  const area = COLORADO_ALERT_BOUNDS;
   return polygons.some(([outer]) => {
     if (!outer?.length) return false;
     let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;
