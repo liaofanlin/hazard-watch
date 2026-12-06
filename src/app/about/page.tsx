@@ -61,15 +61,21 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <Section title="Who I am">
-        <p>Matt Carter originally built this app. This fork is for personal testing.</p>
+      <Section title="Original Author">
+        <p>
+          Matt Carter originally built Bay Flood Watch. Visit the{" "}
+          <a href="https://bayflood.watch/" className="font-medium text-accent underline">original site</a>{" "}
+          or view the{" "}
+          <a href={REPO} className="font-medium text-accent underline">original source code on GitHub</a>.
+        </p>
       </Section>
 
-      <Section title="Why I built this">
+      <Section title="Modification in This Site">
+        <p>These sites are modified versions of Matt Carter&apos;s original app and are used mainly for personal testing.</p>
         <p>
           When a big storm rolls through {REGION.place}, the information you need is scattered: weather alerts in one
-          place, creek gauges in another, and {IS_COLORADO ? "fire and road information" : "tide tables and traffic cameras"} on other sites. Wildfire season has apps that pull everything into a single, live picture. Flooding deserved the
-          same.
+          place, creek gauges in another, and {IS_COLORADO ? "fire and road information" : "tide tables and traffic cameras"} on
+          other sites. Wildfire season has apps that pull everything into a single, live picture. Flooding deserved the same.
         </p>
         <p>
           The goal is simple: help people see what&apos;s happening right now, and which way things are heading, so
