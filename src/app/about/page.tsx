@@ -63,7 +63,8 @@ export default function AboutPage() {
 
       <Section title="Original Author">
         <p>
-          Matt Carter originally built Bay Flood Watch. Visit the{" "}
+          <a href="https://www.linkedin.com/in/matthewecarter/" className="font-medium text-accent underline">Matt Carter</a>{" "}
+          originally built Bay Flood Watch. Visit the{" "}
           <a href="https://bayflood.watch/" className="font-medium text-accent underline">original site</a>{" "}
           or view the{" "}
           <a href={REPO} className="font-medium text-accent underline">original source code on GitHub</a>.
@@ -71,7 +72,11 @@ export default function AboutPage() {
       </Section>
 
       <Section title="Modification in This Site">
-        <p>These sites are modified versions of Matt Carter&apos;s original app and are used mainly for personal testing.</p>
+        <p>
+          These sites are versions of Matt Carter&apos;s original app, modified by{" "}
+          <a href="https://www.linkedin.com/in/liaofanlin/" className="font-medium text-accent underline">Liaofan Lin</a>{" "}
+          and used mainly for personal testing.
+        </p>
         <p>
           When a big storm rolls through {REGION.place}, the information you need is scattered: weather alerts in one
           place, creek gauges in another, and {IS_COLORADO ? "fire and road information" : "tide tables and traffic cameras"} on
