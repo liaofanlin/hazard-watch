@@ -1,5 +1,6 @@
 import type { PowerOutage } from "@/types/flood";
 import { formatRelative, formatTime } from "@/lib/format";
+import { IS_COLORADO } from "@/lib/region";
 import { OUTAGE_COLOR } from "./layers";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -26,8 +27,8 @@ export function outagePopupHtml(o: PowerOutage): string {
       <span style="color:${OUTAGE_COLOR}" aria-hidden="true">⚡</span>${esc(o.utility)} power outage
     </div>
     ${row("Affected", `<strong>${customers}</strong>`)}
-    ${row("Started", esc(`${formatTime(o.started)} (${formatRelative(o.started)})`))}
-    ${row("Est. restore", esc(o.estimatedRestore ? `${formatTime(o.estimatedRestore)} (${formatRelative(o.estimatedRestore)})` : "Not yet estimated"))}
+    ${row("Started", esc(`${formatTime(o.started, IS_COLORADO ? "short" : undefined)} (${formatRelative(o.started)})`))}
+    ${row("Est. restore", esc(o.estimatedRestore ? `${formatTime(o.estimatedRestore, IS_COLORADO ? "short" : undefined)} (${formatRelative(o.estimatedRestore)})` : "Not yet estimated"))}
     ${row("Cause", esc(o.cause ?? "Under investigation"))}
     ${row("County", esc(o.county))}
   </div>`;

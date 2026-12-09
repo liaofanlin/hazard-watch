@@ -53,7 +53,7 @@ export function OutageSummary({ report, onSelect }: { report: OutageReport; onSe
                   <span className="text-sm">
                     <span className="font-medium">{o.county}</span>
                     <span className="block text-xs text-muted">
-                      {o.estimatedRestore ? `Restore est. ${formatTime(o.estimatedRestore)}` : "No restore estimate"}
+                      {o.estimatedRestore ? `Restore est. ${formatTime(o.estimatedRestore, IS_COLORADO ? "short" : undefined)}` : "No restore estimate"}
                     </span>
                   </span>
                   <span className="text-sm font-semibold tabular-nums">{o.customers.toLocaleString()}</span>
@@ -79,10 +79,10 @@ export function OutageSummary({ report, onSelect }: { report: OutageReport; onSe
 export function OutageDetail({ outage, onBack }: { outage: PowerOutage; onBack: () => void }) {
   const rows: [string, string][] = [
     ["Customers affected", outage.customers.toLocaleString()],
-    ["Started", `${formatTime(outage.started)} (${formatRelative(outage.started)})`],
+    ["Started", `${formatTime(outage.started, IS_COLORADO ? "short" : undefined)} (${formatRelative(outage.started)})`],
     [
       "Estimated restore",
-      outage.estimatedRestore ? `${formatTime(outage.estimatedRestore)} (${formatRelative(outage.estimatedRestore)})` : "Not yet estimated",
+      outage.estimatedRestore ? `${formatTime(outage.estimatedRestore, IS_COLORADO ? "short" : undefined)} (${formatRelative(outage.estimatedRestore)})` : "Not yet estimated",
     ],
     ["Cause", outage.cause ?? "Under investigation"],
     ["County", outage.county],

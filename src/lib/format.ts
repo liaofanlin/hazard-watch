@@ -8,10 +8,11 @@ export function cn(...inputs: ClassValue[]) {
 
 const TZ = REGION.timeZone;
 
-export function formatTime(iso: string | null | undefined): string {
+export function formatTime(iso: string | null | undefined, timeZoneName?: "short"): string {
   if (!iso) return "—";
   return new Intl.DateTimeFormat("en-US", {
     timeZone: TZ,
+    timeZoneName,
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",
