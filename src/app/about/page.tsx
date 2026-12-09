@@ -73,20 +73,42 @@ export default function AboutPage() {
       </Section>
 
       <Section title="Modification in This Site">
-        <p>
-          These sites are versions of Matt Carter&apos;s original app, modified by{" "}
-          <a href="https://www.linkedin.com/in/liaofanlin/" className="font-medium text-accent underline">Liaofan Lin</a>{" "}
-          and used mainly for personal testing.
-        </p>
-        <p>
-          When a big storm rolls through {REGION.place}, the information you need is scattered: weather alerts in one
-          place, creek gauges in another, and {IS_COLORADO ? "fire and road information" : "tide tables and traffic cameras"} on
-          other sites. Wildfire season has apps that pull everything into a single, live picture. Flooding deserved the same.
-        </p>
-        <p>
-          The goal is simple: help people see what&apos;s happening right now, and which way things are heading, so
-          they can make better decisions about where to go and when to stay put.
-        </p>
+        {IS_COLORADO ? (
+          <>
+            <p>
+              Denver–Boulder Hazard Watch is based on Matt Carter&apos;s original Bay Flood Watch and was adapted for
+              the Denver–Boulder area by{" "}
+              <a href="https://www.linkedin.com/in/liaofanlin/" className="font-medium text-accent underline">Liaofan Lin</a>.
+            </p>
+            <p>
+              During storms or periods of elevated wildfire risk, it can take several websites to see what&apos;s
+              happening across the Denver–Boulder area and surrounding counties. Denver–Boulder Hazard Watch brings
+              NWS alerts, including fire-weather alerts, together with weather radar (reflectivity), creek and river
+              levels, road closures, and power outages on one live map.
+            </p>
+            <p>
+              Suggestions and bug reports about this version are welcome. Please{" "}
+              <a href="https://www.linkedin.com/in/liaofanlin/" className="font-medium text-accent underline">message me directly on LinkedIn</a>.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>
+              These sites are versions of Matt Carter&apos;s original app, modified by{" "}
+              <a href="https://www.linkedin.com/in/liaofanlin/" className="font-medium text-accent underline">Liaofan Lin</a>{" "}
+              and used mainly for personal testing.
+            </p>
+            <p>
+              When a big storm rolls through {REGION.place}, the information you need is scattered: weather alerts in one
+              place, creek gauges in another, and tide tables and traffic cameras on
+              other sites. Wildfire season has apps that pull everything into a single, live picture. Flooding deserved the same.
+            </p>
+            <p>
+              The goal is simple: help people see what&apos;s happening right now, and which way things are heading, so
+              they can make better decisions about where to go and when to stay put.
+            </p>
+          </>
+        )}
       </Section>
 
       <Section title="Where the data comes from">
