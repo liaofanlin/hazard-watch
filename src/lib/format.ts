@@ -1,4 +1,4 @@
-import { REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -8,11 +8,10 @@ export function cn(...inputs: ClassValue[]) {
 
 const TZ = REGION.timeZone;
 
-export function formatTime(iso: string | null | undefined, timeZoneName?: "short"): string {
+export function formatTime(iso: string | null | undefined): string {
   if (!iso) return "—";
   return new Intl.DateTimeFormat("en-US", {
     timeZone: TZ,
-    timeZoneName,
     weekday: "short",
     hour: "numeric",
     minute: "2-digit",
@@ -26,6 +25,22 @@ export function formatRelative(iso: string | null | undefined, now = Date.now())
   const span = abs < 60 ? `${abs} min` : abs < 48 * 60 ? `${Math.round(abs / 60)} hr` : `${Math.round(abs / 1440)} days`;
   if (abs < 1) return "now";
   return mins > 0 ? `in ${span}` : `${span} ago`;
+}
+
+export function formatOutageTime(iso: string | null | undefined, includeRelative = false): string {
+  if (IS_COLORADO && iso) {
+    // Match the clock values shown by Xcel for Colorado outages.
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(new Date(iso));
+  }
+
+  const time = formatTime(iso);
+  return includeRelative && !IS_COLORADO ? `${time} (${formatRelative(iso)})` : time;
 }
 
 export function formatFeet(v: number | null | undefined, digits = 1): string {

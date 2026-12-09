@@ -1,6 +1,6 @@
 import type { OutageReport, PowerOutage, Selection } from "@/types/flood";
 import { IS_COLORADO } from "@/lib/region";
-import { formatRelative, formatTime } from "@/lib/format";
+import { formatOutageTime, formatTime } from "@/lib/format";
 import { OUTAGE_COLOR } from "@/components/map/layers";
 import { BackButton } from "./AlertList";
 import { Card, SectionTitle } from "@/components/ui/Badge";
@@ -42,6 +42,7 @@ export function OutageSummary({ report, onSelect }: { report: OutageReport; onSe
       {largest.length > 0 && (
         <>
           <p className="mb-1 mt-4 text-[11px] font-semibold uppercase tracking-wider text-muted">Largest outages</p>
+          {IS_COLORADO && <p className="mb-1 text-[11px] text-muted">Times shown as listed by Xcel.</p>}
           <ul className="-mx-2 divide-y divide-border">
             {largest.map((o) => (
               <li key={o.id}>
@@ -53,7 +54,7 @@ export function OutageSummary({ report, onSelect }: { report: OutageReport; onSe
                   <span className="text-sm">
                     <span className="font-medium">{o.county}</span>
                     <span className="block text-xs text-muted">
-                      {o.estimatedRestore ? `Restore est. ${formatTime(o.estimatedRestore, IS_COLORADO ? "short" : undefined)}` : "No restore estimate"}
+                      {o.estimatedRestore ? `Restore est. ${formatOutageTime(o.estimatedRestore)}` : "No restore estimate"}
                     </span>
                   </span>
                   <span className="text-sm font-semibold tabular-nums">{o.customers.toLocaleString()}</span>
@@ -79,10 +80,10 @@ export function OutageSummary({ report, onSelect }: { report: OutageReport; onSe
 export function OutageDetail({ outage, onBack }: { outage: PowerOutage; onBack: () => void }) {
   const rows: [string, string][] = [
     ["Customers affected", outage.customers.toLocaleString()],
-    ["Started", `${formatTime(outage.started, IS_COLORADO ? "short" : undefined)} (${formatRelative(outage.started)})`],
+    ["Started", formatOutageTime(outage.started, true)],
     [
       "Estimated restore",
-      outage.estimatedRestore ? `${formatTime(outage.estimatedRestore, IS_COLORADO ? "short" : undefined)} (${formatRelative(outage.estimatedRestore)})` : "Not yet estimated",
+      outage.estimatedRestore ? formatOutageTime(outage.estimatedRestore, true) : "Not yet estimated",
     ],
     ["Cause", outage.cause ?? "Under investigation"],
     ["County", outage.county],
@@ -95,6 +96,7 @@ export function OutageDetail({ outage, onBack }: { outage: PowerOutage; onBack: 
         <span style={{ color: OUTAGE_COLOR }} aria-hidden>⚡</span>
         {outage.utility} power outage
       </h2>
+      {IS_COLORADO && <p className="text-[11px] text-muted">Times shown as listed by Xcel.</p>}
       <dl className="space-y-1.5 text-[13px]">
         {rows.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4">

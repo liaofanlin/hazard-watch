@@ -1,5 +1,5 @@
 import type { PowerOutage } from "@/types/flood";
-import { formatRelative, formatTime } from "@/lib/format";
+import { formatOutageTime } from "@/lib/format";
 import { IS_COLORADO } from "@/lib/region";
 import { OUTAGE_COLOR } from "./layers";
 
@@ -26,9 +26,10 @@ export function outagePopupHtml(o: PowerOutage): string {
     <div style="display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;margin-bottom:4px">
       <span style="color:${OUTAGE_COLOR}" aria-hidden="true">⚡</span>${esc(o.utility)} power outage
     </div>
+    ${IS_COLORADO ? '<small style="color:var(--muted)">Times shown as listed by Xcel.</small>' : ""}
     ${row("Affected", `<strong>${customers}</strong>`)}
-    ${row("Started", esc(`${formatTime(o.started, IS_COLORADO ? "short" : undefined)} (${formatRelative(o.started)})`))}
-    ${row("Est. restore", esc(o.estimatedRestore ? `${formatTime(o.estimatedRestore, IS_COLORADO ? "short" : undefined)} (${formatRelative(o.estimatedRestore)})` : "Not yet estimated"))}
+    ${row("Started", esc(formatOutageTime(o.started, true)))}
+    ${row("Est. restore", esc(o.estimatedRestore ? formatOutageTime(o.estimatedRestore, true) : "Not yet estimated"))}
     ${row("Cause", esc(o.cause ?? "Under investigation"))}
     ${row("County", esc(o.county))}
   </div>`;
