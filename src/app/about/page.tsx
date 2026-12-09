@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark, WaveEdge } from "@/components/brand/Wordmark";
-import { IS_COLORADO, OTHER_SITES, REGION } from "@/lib/region";
+import { IS_COLORADO, REGION } from "@/lib/region";
 
 export const metadata: Metadata = {
   title: `About · ${REGION.name}`,
@@ -65,8 +65,9 @@ export default function AboutPage() {
         <p>
           <a href="https://www.linkedin.com/in/matthewecarter/" className="font-medium text-accent underline">Matt Carter</a>{" "}
           originally built Bay Flood Watch. Visit the{" "}
-          <a href="https://bayflood.watch/" className="font-medium text-accent underline">original site</a>{" "}
-          or view the{" "}
+          <a href="https://bayflood.watch/" className="font-medium text-accent underline">original Bay Flood Watch</a>{" "}
+          and{" "}
+          <a href="https://la.bayflood.watch/" className="font-medium text-accent underline">SoCal Flood Watch</a>, or view the{" "}
           <a href={REPO} className="font-medium text-accent underline">original source code on GitHub</a>.
         </p>
       </Section>
@@ -86,13 +87,6 @@ export default function AboutPage() {
           The goal is simple: help people see what&apos;s happening right now, and which way things are heading, so
           they can make better decisions about where to go and when to stay put.
         </p>
-        {OTHER_SITES.length > 0 && (
-          <p className="flex flex-wrap gap-x-3 gap-y-1">
-            {OTHER_SITES.map((site) => (
-              <a key={site.id} href={site.siteUrl} className="font-medium text-accent underline">{site.name}</a>
-            ))}
-          </p>
-        )}
       </Section>
 
       <Section title="Where the data comes from">
