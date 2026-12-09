@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/format";
 import { OTHER_SITES, REGION, type Region, type RegionId } from "@/lib/region";
 
+const SHOW_REGION_SWITCH = process.env.NEXT_PUBLIC_SHOW_REGION_SWITCH !== "false";
 const DISMISS_KEY = "bfw-region-hint-dismissed";
 
 /** Arrow-out icon for links that leave for the other site. */
@@ -17,7 +18,7 @@ function OutArrow({ className }: { className?: string }) {
 
 /** Links to the other deployed regions. */
 export function SwitchLink({ tone = "auto", above = false, className }: { tone?: "light" | "auto"; above?: boolean; className?: string }) {
-  if (!OTHER_SITES.length) return null;
+  if (!SHOW_REGION_SWITCH || !OTHER_SITES.length) return null;
   return (
     <details className={cn("relative inline-block text-left", className)}>
       <summary className={cn(
@@ -43,7 +44,7 @@ function useVisitorRegion(): [Region | null, () => void] {
   const [site, setSite] = useState<Region | null>(null);
 
   useEffect(() => {
-    if (!OTHER_SITES.length) return;
+    if (!SHOW_REGION_SWITCH || !OTHER_SITES.length) return;
     const ctrl = new AbortController();
     const at = process.env.NODE_ENV === "development" ? new URLSearchParams(location.search).get("at") : null;
     fetch(`/api/where${at ? `?at=${encodeURIComponent(at)}` : ""}`, { signal: ctrl.signal, cache: "no-store" })
