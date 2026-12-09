@@ -1,12 +1,10 @@
-<p align="center">
-  <img src="public/brand/social-preview.png" alt="Bay Flood Watch: live flood conditions for the SF Bay Area" width="720" />
-</p>
 
-# Bay Flood Watch
 
-Live flood awareness for the San Francisco Bay Area: what's flooding now, and which way things are heading over the next 48 hours.
+# Hazard Watch
 
-**→ [bayflood.watch](https://bayflood.watch)** (installable on iPhone and Android: Share → Add to Home Screen)
+Live hazard awareness: what's hazard watch now, and which way things are heading over the next 48 hours.
+
+**→ [Hazard Watch](https://denver-boulder-hazard-watch.vercel.app/)** (installable on iPhone and Android: Share → Add to Home Screen)
 
 [![CI](https://github.com/mcsplat/bay-flood/actions/workflows/ci.yml/badge.svg)](https://github.com/mcsplat/bay-flood/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
