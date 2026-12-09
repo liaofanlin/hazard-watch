@@ -7,10 +7,6 @@ import { getJson, mapLimit, settled } from "./http";
 /** SAME/FIPS codes for the region's counties. */
 const REGION_FIPS = new Set(REGION.fips);
 
-// Extend NWS coverage north and east to Greeley and Fort Morgan.
-const COLORADO_ALERT_BOUNDS = { ...REGION.bbox, north: 40.6, east: -103.55 };
-const COLORADO_ALERT_FIPS = new Set([...REGION.fips, "008123", "008087"]); // Weld, Morgan
-
 const WATER_EVENTS = /flood|hydrologic|coastal|surf|tsunami|surge|rain/i;
 const INLAND_FLOOD_EVENTS = /^(?:(?:flash |areal )?flood\b|hydrologic\b)/i;
 const FIRE_WEATHER_EVENTS = /^(?:red flag warning|fire weather watch)$/i;
@@ -26,8 +22,7 @@ export function isInlandFloodAlert(event: string) {
 }
 
 function matchesCounty(props: NwsAlertProps) {
-  const counties = IS_COLORADO ? COLORADO_ALERT_FIPS : REGION_FIPS;
-  return props.geocode?.SAME?.some((code) => counties.has(code)) ?? false;
+  return props.geocode?.SAME?.some((code) => REGION_FIPS.has(code)) ?? false;
 }
 
 interface NwsAlertProps {
@@ -128,7 +123,7 @@ function overlapsColoradoBounds(geometry: Geometry): boolean {
   const polygons = geometry.type === "Polygon" ? [geometry.coordinates]
     : geometry.type === "MultiPolygon" ? geometry.coordinates
     : [];
-  const area = COLORADO_ALERT_BOUNDS;
+  const area = REGION.bbox;
   return polygons.some(([outer]) => {
     if (!outer?.length) return false;
     let west = Infinity, south = Infinity, east = -Infinity, north = -Infinity;

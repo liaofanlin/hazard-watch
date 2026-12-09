@@ -82,8 +82,12 @@ export function PanelBody({ data, tsunami, tsunamiAlert, selection, onSelect, on
       ) : (
         <>
           {evacuations.length > 0 && <EvacuationSummary zones={evacuations} onSelect={onSelect} />}
-          {IS_COLORADO && data.evacuationLoaded && evacuations.length === 0 && (
-            <p className="px-1 text-xs text-muted">No active evacuation areas reported by the Boulder County map. Check your local emergency alerts for current instructions.</p>
+          {IS_COLORADO && (
+            <p className="px-1 text-xs text-muted">
+              This layer uses the Boulder County evacuation map.
+              {data.evacuationLoaded && evacuations.length === 0 && " The map reports no active evacuation areas."}
+              {" "}Check your local emergency alerts for current instructions.
+            </p>
           )}
           {tsunamiAlert && <TsunamiAlertCard alert={tsunamiAlert} onSelect={onSelect} />}
           <SummaryCard alerts={alerts} gauges={gauges} tides={tides} />

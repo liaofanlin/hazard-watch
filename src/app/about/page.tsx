@@ -12,13 +12,13 @@ const REPO = "https://github.com/mcsplat/bay-flood";
 
 const SOURCES: [string, string, string][] = IS_COLORADO ? [
   ["National Weather Service", "Winter weather, severe thunderstorms, tornadoes, floods, high winds, extreme temperatures, and fire weather", "about every 2 minutes"],
-  ["National Weather Service", "Gridded precipitation forecast for six locations", "about every 15 minutes"],
+  ["National Weather Service", "Gridded precipitation forecasts for selected locations across the coverage area", "about every 15 minutes"],
   ["NOAA National Water Prediction Service", "Creek and river levels, flood stages, and official river forecasts", "about every 5 minutes"],
   ["Iowa Environmental Mesonet", "NWS NEXRAD radar mosaic", "about every 5 minutes"],
   ["Boulder County Public Works", "Reported medium- and long-term road closures and access restrictions", "about every 5 minutes"],
   ["CDOT COtrip", "Highway closures, lane restrictions, and traffic cameras", "closures about every 2 minutes, cameras about every 15 minutes"],
   ["Xcel Energy", "Reported outage points and restoration estimates where available. Power Out Map provides county totals if the Xcel feed is unavailable.", "about every 5 minutes"],
-  ["Boulder County Office of Disaster Management", "Active evacuation orders, warnings, and shelter-in-place orders on the county map", "about every minute"],
+  ["Boulder County Office of Disaster Management", "Active evacuation orders, warnings, and shelter-in-place orders published by Boulder County", "about every minute"],
 ] : [
   ["National Weather Service", "Flood, flash flood, coastal flood, and surf alerts, plus the rain forecast", "about every 2 minutes"],
   ["Cal OES evacuation zones", "County evacuation orders, warnings, and shelter-in-place zones", "about every 2 minutes"],
